@@ -54,7 +54,7 @@ export const healthApi = {
     },
 
     live: () => {
-        return apiClient.get('/spi/v1/health/live');
+        return apiClient.get('/api/v1/health/live');
     },
 };
 

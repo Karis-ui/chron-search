@@ -4,7 +4,7 @@ from typing import AsyncGenerator, Generator
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy.pool import NullPool
 from fastapi.testclient import TestClient
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 import redis.asyncio as redis
 from datetime import datetime
 import uuid
@@ -55,10 +55,13 @@ async def db_session(test_db_setup) -> AsyncGenerator[AsyncSession,None]:
         
 @pytest.fixture
 async def redis_client() -> AsyncGenerator:
-    client = await redis.from_url(settings.REDIS_URL,decode_responses=True)
+    client = await redis.from_url(settings.REDIS_URL, decode_responses=True)
     yield client
-    await session.flushall()
-    await session.close()
+    try:
+        await client.flushall()
+        await client.aclose()
+    except Exception:
+        pass
 
 @pytest.fixture
 def client() -> Generator:
@@ -66,11 +69,24 @@ def client() -> Generator:
         async with TestingAsyncSessionLocal() as session:
             yield session
     
-    app.app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
         yield test_client
         
-    app.app.dependency_overrides.clear()
+    app.dependency_overrides.clear()
+
+@pytest.fixture
+async def async_client() -> AsyncGenerator[AsyncClient, None]:
+    async def override_get_db():
+        async with TestingAsyncSessionLocal() as session:
+            yield session
+    
+    app.dependency_overrides[get_db] = override_get_db
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as test_client:
+        yield test_client
+        
+    app.dependency_overrides.clear()
     
 @pytest.fixture
 async def test_user(db_session:AsyncSession) -> User:

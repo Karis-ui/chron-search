@@ -41,20 +41,24 @@ async def initiate_search(
     db: AsyncSession = Depends(get_db)
 ):
     limits_service = LimitsService(db)
-    await limits_service.enforce_search_limit.check_time_range(current_user,time_range_days)
+    await limits_service.enforce_search_limit(current_user)
 
-    allowed,clamped_days = await limits_service.check_time_range(current_user,time_range_days)
+    allowed, clamped_days = await limits_service.check_time_range(current_user, time_range_days)
     time_range_days = clamped_days
 
+    platform_list = [p.strip().lower() for p in platforms.split(",") if p.strip()]
+    if not platform_list:
+        platform_list = ["instagram", "facebook", "twitter", "tiktok", "telegram", "reddit", "youtube"]
+
     allowed, filtered_platforms = await limits_service.check_platforms_allowed(
-    current_user, platform_list
-)
+        current_user, platform_list
+    )
     if not allowed:
         raise HTTPException(
-        status_code=403,
-        detail="None of the requested platforms are available on your tier",
-    )
-    platform_list = filtered_platforms
+            status_code=403,
+            detail="None of the requested platforms are available on your tier",
+        )
+    selected_platforms = filtered_platforms
 
     allowed, clamped_results = await limits_service.check_results_limit(
         current_user, 1000 
@@ -99,9 +103,6 @@ async def initiate_search(
         )
 
     task_id = str(uuid.uuid4())
-    selected_platforms = [platform.strip().lower() for platform in platforms.split(",") if platform.strip()]
-    if not selected_platforms:
-        selected_platforms = ["instagram", "facebook", "twitter", "tiktok", "telegram", "reddit", "youtube"]
 
     await redis.hset(
         f"search:task:{task_id}",
@@ -209,7 +210,8 @@ async def get_unified_results(
         )
     
     if status_data.get("user_id") != str(current_user.id):
-        if current_user.id not in ['admin','super_admin']:
+        user_role = getattr(current_user.role, "value", current_user.role) if hasattr(current_user, "role") else None
+        if user_role not in ['admin', 'super_admin']:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Access denied.",
@@ -239,27 +241,27 @@ async def get_unified_results(
         for search_result, post in rows:
             social_matches.append({
                 "source": "social",
-                "post_id": str(post.id),
-                "platform": post.platform.value,
-                "url": post.platform_url,
-                "thumbnail": post.thumbnail_url or post.media_url,
-                "posted_at": post.posted_at.isoformat() if post.posted_at else None,
-                "caption": post.caption,
-                "author_username": post.author_username,
-                "author_full_name": post.author_full_name,
-                "location": post.location,
-                "likes": post.likes or 0,
-                "shares": post.shares or 0,
-                "comments": post.comments or 0,
-                "similarity": search_result.similarity_score,
+                "post_id": str(getattr(post, "id", "")),
+                "platform": getattr(getattr(post, "platform", None), "value", str(getattr(post, "platform", ""))),
+                "url": getattr(post, "platform_url", None),
+                "thumbnail": getattr(post, "thumbnail_url", None) or getattr(post, "media_url", None),
+                "posted_at": post.posted_at.isoformat() if getattr(post, "posted_at", None) else None,
+                "caption": getattr(post, "caption", None),
+                "author_username": getattr(post, "author_username", None),
+                "author_full_name": getattr(post, "author_full_name", None),
+                "location": getattr(post, "location", None),
+                "likes": getattr(post, "likes", 0) or 0,
+                "shares": getattr(post, "shares", 0) or 0,
+                "comments": getattr(post, "comments", 0) or 0,
+                "similarity": getattr(search_result, "similarity_score", 0.0),
                 "confidence_level": (
-                    search_result.confidence_level.value.capitalize()
-                    if search_result.confidence_level
+                    getattr(search_result.confidence_level, "value", str(search_result.confidence_level)).capitalize()
+                    if getattr(search_result, "confidence_level", None)
                     else "Unknown"
                 ),
-                "face_score": search_result.face_match_score or 0,
-                "voice_score": search_result.voice_match_score or 0,
-                "match_type": search_result.method_used or "face",
+                "face_score": getattr(search_result, "face_match_score", 0) or 0,
+                "voice_score": getattr(search_result, "voice_match_score", 0) or 0,
+                "match_type": getattr(search_result, "method_used", "face") or "face",
             })
         all_results = consent_matches + social_matches
         for result_data in all_results:
@@ -292,5 +294,6 @@ async def get_unified_results(
         consent_count=data["consent_count"],
         social_count=data["social_count"],
         total_count=len(results),
+        results=results,
         duration_ms=data.get("duration_ms", 0),
     )

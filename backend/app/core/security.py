@@ -83,18 +83,23 @@ def decode_token(token: str) -> dict:
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-def verify_token(token: str, token_type: str) -> dict:
-    payload = decode_token(token)
-    if payload.get("type") != token_type:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"Invalid token type. Expected {token_type}.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    return payload
+def verify_token(token: str, token_type: str = "access") -> Optional[dict]:
+    try:
+        payload = decode_token(token)
+        if payload.get("type") != token_type:
+            return None
+        return payload
+    except HTTPException:
+        return None
 
 def refresh_access_token(refresh_token: str) -> Dict[str, str]:
     payload = verify_token(refresh_token, "refresh")
+    if not payload:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid refresh token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     user_id = payload.get("sub")
     if not user_id:
         raise HTTPException(

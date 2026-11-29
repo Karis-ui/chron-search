@@ -18,28 +18,27 @@ class LimitsService:
         self.db = db
 
     async def get_user_tier(self, user: User) -> Tier:
-        if user.role in ("admin", "super_admin"):
+        user_role = getattr(user.role, 'value', user.role)
+        if user_role in ("admin", "super_admin"):
             return Tier.ENTERPRISE
 
         stmt = select(Subscription).where(Subscription.user_id == user.id)
         result = await self.db.execute(stmt)
         subscription = result.scalar_one_or_none()
 
-        if not subscription:
+        if not subscription or not hasattr(subscription, "status"):
             return Tier.FREE
 
-        if subscription.status not in ("active", "trialing"):
-            if (
-                subscription.current_period_end
-                and subscription.current_period_end > datetime.utcnow()
-            ):
+        if getattr(subscription, "status", None) not in ("active", "trialing"):
+            period_end = getattr(subscription, "current_period_end", None)
+            if period_end and period_end > datetime.utcnow():
                 pass 
             else:
                 return Tier.FREE
 
         try:
-            return Tier(subscription.tier)
-        except ValueError:
+            return Tier(getattr(subscription, "tier", "free"))
+        except (ValueError, TypeError):
             return Tier.FREE
 
     async def get_user_limits(self, user: User) -> TierLimits:

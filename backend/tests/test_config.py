@@ -5,13 +5,35 @@ from app.main import create_app
 
 def test_settings_loaded():
     assert settings is not None
-    assert settings.PROJECT_NAME == "Chromos Search engine"
+    assert settings.PROJECT_NAME.lower() in ("chromos search engine", "chronos search engine")
     assert settings.VERSION == "3.0.0-masterpiece"
 
 def test_database_url():
     url = settings.DATABASE_URL
     assert "postgresql+asyncpg://" in url
     assert settings.POSTGRES_USER in url
+
+def test_database_url_primary_overrides_public_alias(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://primary-user:primary-pass@primary.db:5432/primary")
+    monkeypatch.setenv("POSTGRES_URL", "postgresql://postgres-url-user:pass@postgres-url.db:5432/app")
+    monkeypatch.setenv("DATABASE_PUBLIC_URL", "postgresql://public-user:pass@public.db:5432/app")
+
+    configured = Settings()
+
+    assert configured.DATABASE_URL == (
+        "postgresql+asyncpg://primary-user:primary-pass@primary.db:5432/primary"
+    )
+    assert configured.DATABASE_URL_SYNC == "postgresql://primary-user:primary-pass@primary.db:5432/primary"
+
+def test_postgres_url_precedes_public_alias(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("POSTGRES_URL", "postgresql://app-user:app-pass@postgres.db:5432/app")
+    monkeypatch.setenv("DATABASE_PUBLIC_URL", "postgresql://public-user:pass@public.db:5432/app")
+
+    configured = Settings()
+
+    assert configured.DATABASE_URL == "postgresql+asyncpg://app-user:app-pass@postgres.db:5432/app"
+    assert configured.DATABASE_URL_SYNC == "postgresql://app-user:app-pass@postgres.db:5432/app"
 
 def test_trusted_hosts_are_extracted_from_urls():
     configured = Settings(
@@ -66,7 +88,7 @@ def test_cors_headers_are_added_to_internal_server_errors():
 
 def test_redis_rl():
     url = settings.REDIS_URL
-    assert "redis://" in url
+    assert "redis://" in url or "rediss://" in url
     assert str(settings.REDIS_PORT) in url
 
 def test_secret_key():

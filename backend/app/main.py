@@ -64,14 +64,14 @@ def create_app() -> ASGIApp:
     )
 
     @app.middleware("http")
-    async def add_raw_body(request:Request,call_next):
+    async def add_raw_body(request: Request, call_next):
         if request.url.path == "/api/v1/billing/webhook":
-            request.state.rwa_body = await request.body()
+            request.state.raw_body = await request.body()
         return await call_next(request)
     
     app.add_middleware(
         TrustedHostMiddleware,
-        allowed_hosts=["*","chron-search.up.railway.app"],
+        allowed_hosts=["*", "chron-search.up.railway.app", "chron-searches.up.railway.app"],
     )
     
     @app.middleware("http")
@@ -170,7 +170,7 @@ def create_app() -> ASGIApp:
     return CORSMiddleware(
         app=app,
         allow_origins=settings.ALLOWED_ORIGINS,
-        allow_origin_regex=r"https://.*\.vercel\.app",
+        allow_origin_regex=r"https://.*(\.vercel\.app|\.up\.railway\.app)",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=[

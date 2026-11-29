@@ -64,6 +64,7 @@ class Settings(BaseSettings):
         "http://localhost:3000",
         "http://localhost:5173",
         "https://chron-search.up.railway.app",
+        "https://chron-searches.up.railway.app",
         "https://chron-search-8u9ftomjf-karis-projects1.vercel.app",
         "https://chron-search-pjkxhigpr-karis-projects1.vercel.app",
     ]
@@ -78,11 +79,14 @@ class Settings(BaseSettings):
     PASSWORD_RESET_EXPIRE_HOURS: int = 24
     VERIFICATION_TOKEN_EXPIRE_MINUTES: int = 10
     
-    POSTGRES_HOST: str = os.getenv("POSTGRES_HOST")
-    POSTGRES_PORT: int = int(os.getenv("POSTGRES_PORT", 16719))
-    POSTGRES_USER: str = os.getenv("POSTGRES_USER")
-    POSTGRES_PASSWORD: SecretStr = Field(..., env="POSTGRES_PASSWORD")   
-    POSTGRES_DB: str = os.getenv("POSTGRES_DB", "defaultdb")
+    DATABASE_URL_ENV: Optional[str] = Field(None, env="DATABASE_URL")
+    DATABASE_PUBLIC_URL_ENV: Optional[str] = Field(None, env="DATABASE_PUBLIC_URL")
+    POSTGRES_URL_ENV: Optional[str] = Field(None, env="POSTGRES_URL")
+    POSTGRES_HOST: Optional[str] = Field(None, env="POSTGRES_HOST")
+    POSTGRES_PORT: int = Field(16719, env="POSTGRES_PORT")
+    POSTGRES_USER: Optional[str] = Field(None, env="POSTGRES_USER")
+    POSTGRES_PASSWORD: Optional[SecretStr] = Field(None, env="POSTGRES_PASSWORD")   
+    POSTGRES_DB: str = Field("defaultdb", env="POSTGRES_DB")
     POSTGRES_POOL_SIZE: int = 20
     POSTGRES_MAX_OVERFLOW: int = 40
     POSTGRES_POOL_TIMEOUT: int = 30
@@ -95,7 +99,7 @@ class Settings(BaseSettings):
     GOOGLE_CLIENT_SECRET: Optional[SecretStr] = Field(None, env="GOOGLE_CLIENT_SECRET")
     GITHUB_CLIENT_ID: Optional[str] = Field(None, env="GITHUB_CLIENT_ID")
     GITHUB_CLIENT_SECRET: Optional[SecretStr] = Field(None, env="GITHUB_CLIENT_SECRET")
-    BACKEND_URL: str = Field("https://chron-search.up.railway.app", env="BACKEND_URL")
+    BACKEND_URL: str = Field("https://chron-searches.up.railway.app", env="BACKEND_URL")
     FRONTEND_URL: str = Field("https://chron-search-pjkxhigpr-karis-projects1.vercel.app", env="FRONTEND_URL")
 
     @property
@@ -115,22 +119,74 @@ class Settings(BaseSettings):
     OAUTH_REQUIRE_VERIFIED_EMAIL: bool = True
     
     @property
+    def _raw_database_url(self) -> Optional[str]:
+        candidates = (
+            self.DATABASE_URL_ENV,
+            self.POSTGRES_URL_ENV,
+            self.DATABASE_PUBLIC_URL_ENV,
+            os.getenv("DATABASE_URL"),
+            os.getenv("POSTGRES_URL"),
+            os.getenv("DATABASE_PUBLIC_URL"),
+        )
+        for candidate in candidates:
+            if candidate:
+                value = candidate.strip().strip("\"'")
+                if value:
+                    return value
+        return None
+
+    @property
     def DATABASE_URL(self) -> str:
-        user = quote_plus(self.POSTGRES_USER)
-        pwd = quote_plus(self.POSTGRES_PASSWORD.get_secret_value())
-        return f"postgresql+asyncpg://{user}:{pwd}@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}?ssl=require"
+        raw_url = self._raw_database_url
+        if raw_url:
+            url = raw_url.strip()
+            if url.startswith("postgres://"):
+                url = "postgresql+asyncpg://" + url[len("postgres://"):]
+            elif url.startswith("postgresql://"):
+                url = "postgresql+asyncpg://" + url[len("postgresql://"):]
+            elif url.startswith("postgresql+psycopg://"):
+                url = "postgresql+asyncpg://" + url[len("postgresql+psycopg://"):]
+            elif not url.startswith("postgresql+asyncpg://") and "://" in url:
+                scheme = url.split("://")[0]
+                url = f"{scheme}+asyncpg://" + url.split("://", 1)[1]
+            return url
+
+        host = self.POSTGRES_HOST or os.getenv("PGHOST") or "localhost"
+        port = self.POSTGRES_PORT or int(os.getenv("PGPORT", 5432))
+        db = self.POSTGRES_DB or os.getenv("PGDATABASE", "defaultdb")
+        user = quote_plus(self.POSTGRES_USER or os.getenv("PGUSER", "postgres"))
+        pwd_val = self.POSTGRES_PASSWORD.get_secret_value() if self.POSTGRES_PASSWORD else (os.getenv("PGPASSWORD") or "")
+        pwd = quote_plus(pwd_val)
+        ssl_suffix = "?ssl=require" if self.POSTGRES_SSL else ""
+        return f"postgresql+asyncpg://{user}:{pwd}@{host}:{port}/{db}{ssl_suffix}"
     
     @property
     def DATABASE_URL_SYNC(self) -> str:
-        user = quote_plus(self.POSTGRES_USER)
-        pwd = quote_plus(self.POSTGRES_PASSWORD.get_secret_value())
-        return f"postgresql://{user}:{pwd}@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}?sslmode=require"
+        raw_url = self._raw_database_url
+        if raw_url:
+            url = raw_url.strip()
+            if url.startswith("postgresql+asyncpg://"):
+                url = "postgresql://" + url[len("postgresql+asyncpg://"):]
+            elif url.startswith("postgres://"):
+                url = "postgresql://" + url[len("postgres://"):]
+            return url
+
+        host = self.POSTGRES_HOST or os.getenv("PGHOST") or "localhost"
+        port = self.POSTGRES_PORT or int(os.getenv("PGPORT", 5432))
+        db = self.POSTGRES_DB or os.getenv("PGDATABASE", "defaultdb")
+        user = quote_plus(self.POSTGRES_USER or os.getenv("PGUSER", "postgres"))
+        pwd_val = self.POSTGRES_PASSWORD.get_secret_value() if self.POSTGRES_PASSWORD else (os.getenv("PGPASSWORD") or "")
+        pwd = quote_plus(pwd_val)
+        ssl_suffix = "?sslmode=require" if self.POSTGRES_SSL else ""
+        return f"postgresql://{user}:{pwd}@{host}:{port}/{db}{ssl_suffix}"
     
     @property
     def DATABASE_DSN(self) -> str:
-        user = quote_plus(self.POSTGRES_USER)
-        pwd = quote_plus(self.POSTGRES_PASSWORD.get_secret_value())
-        return f"postgresql+asyncpg://{user}:{pwd}@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}?ssl=require"
+        return self.DATABASE_URL
+
+    @property
+    def TEST_DATABASE_URL(self) -> str:
+        return os.getenv("TEST_DATABASE_URL") or self.DATABASE_URL
     
     REDIS_HOST: str = "localhost"
     REDIS_PORT: int = 6379
@@ -142,24 +198,28 @@ class Settings(BaseSettings):
     REDIS_HEALTH_CHECK_INTERVAL: int = 30
     REDIS_DECODE_RESPONSES: bool = True
     REDIS_SSL: bool = Field(False, env="REDIS_SSL")
-    REDIS_URL: Optional[str] = Field(default=None, env="REDIS_URL")
+    REDIS_URL_ENV: Optional[str] = Field(default=None, env="REDIS_URL")
 
     @property
-    def redis_url(self) -> str:
-        if self.REDIS_URL:
-            return self.REDIS_URL
+    def REDIS_URL(self) -> str:
+        if self.REDIS_URL_ENV:
+            return self.REDIS_URL_ENV
 
-        scheme = "rediss" if self.REDIS_SSL or "upstash.io" in self.REDIS_HOST else "redis"
+        scheme = "rediss" if self.REDIS_SSL or (self.REDIS_HOST and "upstash.io" in self.REDIS_HOST) else "redis"
 
         auth = ""
         if self.REDIS_PASSWORD:
             pwd = self.REDIS_PASSWORD.get_secret_value()
-            if "upstash.io" in self.REDIS_HOST:
+            if self.REDIS_HOST and "upstash.io" in self.REDIS_HOST:
                 auth = f"default:{pwd}@"
             else:
                 auth = f":{pwd}@"
 
         return f"{scheme}://{auth}{self.REDIS_HOST}:{self.REDIS_PORT}/{self.REDIS_DB}"
+
+    @property
+    def redis_url(self) -> str:
+        return self.REDIS_URL
 
     CELERY_BROKER_URL: str = Field(..., env="CELERY_BROKER_URL")
     CELERY_RESULT_BACKEND: str = Field(..., env="CELERY_RESULT_BACKEND")

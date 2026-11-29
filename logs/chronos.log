@@ -1,0 +1,751 @@
+[32m2026-11-20 23:52:01 | INFO     | 83b17396 | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb[0m
+[32m2026-11-20 23:52:02 | INFO     | 83b17396 | Database engine created successfully[0m
+[32m2026-11-20 23:52:53 | INFO     | 57f064f6 | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb[0m
+[32m2026-11-20 23:52:53 | INFO     | 57f064f6 | Database engine created successfully[0m
+[32m2026-11-20 23:58:13 | INFO     | ce55ae2c | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb[0m
+[32m2026-11-20 23:58:13 | INFO     | ce55ae2c | Database engine created successfully[0m
+[32m2026-11-20 23:59:16 | INFO     | aaf5d4c3 | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb[0m
+[32m2026-11-20 23:59:16 | INFO     | aaf5d4c3 | Database engine created successfully[0m
+[32m2026-11-20 23:59:23 | INFO     | aaf5d4c3 | Request: GET /health[0m
+[32m2026-11-20 23:59:23 | INFO     | aaf5d4c3 | Response: GET /health -> 200[0m
+[32m2026-11-21 00:09:55 | INFO     | e0e05634 | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb[0m
+[32m2026-11-21 00:09:55 | INFO     | e0e05634 | Database engine created successfully[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Request: GET /[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Response: GET / -> 200[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Request: GET /health[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Response: GET /health -> 200[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Request: GET /api/v1/health[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Response: GET /api/v1/health -> 307[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Request: GET /api/v1/health/[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Response: GET /api/v1/health/ -> 200[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Request: GET /api/v1/health/[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Response: GET /api/v1/health/ -> 200[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Request: GET /api/v1/subscriptions/tiers[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Response: GET /api/v1/subscriptions/tiers -> 200[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Request: GET /api/v1/subscriptions/capabilities[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Response: GET /api/v1/subscriptions/capabilities -> 401[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Request: GET /api/v1/consent/privacy-policy[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Response: GET /api/v1/consent/privacy-policy -> 404[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Request: GET /api/v1/consent/terms-of-service[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Response: GET /api/v1/consent/terms-of-service -> 404[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Request: POST /api/v1/auth/register[0m
+[31m2026-11-21 00:10:00 | ERROR    | 47050bcd | Database transaction failed: 3 validation errors:
+  {'type': 'missing', 'loc': ('body', 'email'), 'msg': 'Field required', 'input': {}}
+  {'type': 'missing', 'loc': ('body', 'username'), 'msg': 'Field required', 'input': {}}
+  {'type': 'missing', 'loc': ('body', 'password'), 'msg': 'Field required', 'input': {}}
+
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\api\v1\endpoints\auth.py", line 83, in register
+    POST /api/v1/auth/register
+Traceback (most recent call last):
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\core\database.py", line 104, in get_db
+    yield session
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 755, in app
+    raise validation_error
+fastapi.exceptions.RequestValidationError: 3 validation errors:
+  {'type': 'missing', 'loc': ('body', 'email'), 'msg': 'Field required', 'input': {}}
+  {'type': 'missing', 'loc': ('body', 'username'), 'msg': 'Field required', 'input': {}}
+  {'type': 'missing', 'loc': ('body', 'password'), 'msg': 'Field required', 'input': {}}
+
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\api\v1\endpoints\auth.py", line 83, in register
+    POST /api/v1/auth/register[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Response: POST /api/v1/auth/register -> 422[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Request: POST /api/v1/auth/login[0m
+[31m2026-11-21 00:10:00 | ERROR    | 6736d4cb | Database transaction failed: 2 validation errors:
+  {'type': 'missing', 'loc': ('body', 'username'), 'msg': 'Field required', 'input': None}
+  {'type': 'missing', 'loc': ('body', 'password'), 'msg': 'Field required', 'input': None}
+
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\core\security.py", line 121, in login
+    POST /api/v1/auth/login
+Traceback (most recent call last):
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\core\database.py", line 104, in get_db
+    yield session
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 755, in app
+    raise validation_error
+fastapi.exceptions.RequestValidationError: 2 validation errors:
+  {'type': 'missing', 'loc': ('body', 'username'), 'msg': 'Field required', 'input': None}
+  {'type': 'missing', 'loc': ('body', 'password'), 'msg': 'Field required', 'input': None}
+
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\core\security.py", line 121, in login
+    POST /api/v1/auth/login[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Response: POST /api/v1/auth/login -> 422[0m
+[32m2026-11-21 00:10:00 | INFO     | e0e05634 | Request: POST /api/v1/search/initiate[0m
+[31m2026-11-21 00:10:00 | ERROR    | 416a3023 | Database transaction failed: 401: Not authenticated
+Traceback (most recent call last):
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\core\database.py", line 104, in get_db
+    yield session
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 481, in app
+    solved_result = await solve_dependencies(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\dependencies\utils.py", line 640, in solve_dependencies
+    solved_result = await solve_dependencies(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\dependencies\utils.py", line 640, in solve_dependencies
+    solved_result = await solve_dependencies(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\dependencies\utils.py", line 674, in solve_dependencies
+    solved = await call(**solved_result.values)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\api\v1\deps.py", line 16, in __call__
+    credentials:HTTPAuthorizationCredentials = await super().__call__(request)
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\security\http.py", line 308, in __call__
+    raise self.make_not_authenticated_error()
+fastapi.exceptions.HTTPException: 401: Not authenticated[0m
+[32m2026-11-21 00:10:01 | INFO     | e0e05634 | Response: POST /api/v1/search/initiate -> 401[0m
+[32m2026-11-21 00:12:43 | INFO     | 8f3bfcaf | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb[0m
+[32m2026-11-21 00:12:43 | INFO     | 8f3bfcaf | Database engine created successfully[0m
+[32m2026-11-29 12:17:50 | INFO     | 8902773b | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-29 12:17:51 | INFO     | 8902773b | Database engine created successfully[0m
+[32m2026-11-29 12:35:18 | INFO     | 7ce0dfbb | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-29 12:35:18 | INFO     | 7ce0dfbb | Database engine created successfully[0m
+[32m2026-11-29 12:35:22 | INFO     | 7ce0dfbb | Request: GET /api/v1/health/[0m
+[32m2026-11-29 12:35:22 | INFO     | 7ce0dfbb | Response: GET /api/v1/health/ -> 200[0m
+[32m2026-11-29 12:35:22 | INFO     | 7ce0dfbb | Request: GET /test-internal-error[0m
+[31m2026-11-29 12:35:22 | ERROR    | 7ce0dfbb | Unhandled exception: test failure
+  + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_utils.py", line 85, in create_collapsing_task_group
+  |     async with anyio.create_task_group() as tg:
+  |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 815, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    |     await self.app(scope, receive, _send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 111, in log_requests
+    |     response = await call_next(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 89, in add_request_id
+    |     response = await call_next(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\trustedhost.py", line 36, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 70, in add_raw_body
+    |     return await call_next(request)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    |     await route.handle(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 1281, in handle
+    |     await super().handle(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 280, in handle
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 158, in app
+    |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 144, in app
+    |     response = await f(request)
+    |                ^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 706, in app
+    |     raw_response = await run_endpoint_function(
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 352, in run_endpoint_function
+    |     return await dependant.call(**values)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\tests\test_config.py", line 54, in fail
+    |     raise RuntimeError("test failure")
+    | RuntimeError: test failure
+    +------------------------------------
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 111, in log_requests
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 89, in add_request_id
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\trustedhost.py", line 36, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 70, in add_raw_body
+    return await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 1281, in handle
+    await super().handle(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 280, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 158, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 706, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 352, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\tests\test_config.py", line 54, in fail
+    raise RuntimeError("test failure")
+RuntimeError: test failure[0m
+[32m2026-11-29 12:35:59 | INFO     | bc4339ea | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-29 12:35:59 | INFO     | bc4339ea | Database engine created successfully[0m
+[32m2026-11-29 12:36:04 | INFO     | bc4339ea | Request: GET /api/v1/health/[0m
+[32m2026-11-29 12:36:04 | INFO     | bc4339ea | Response: GET /api/v1/health/ -> 200[0m
+[32m2026-11-29 12:36:04 | INFO     | bc4339ea | Request: GET /test-internal-error[0m
+[31m2026-11-29 12:36:04 | ERROR    | bc4339ea | Unhandled exception: test failure
+  + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_utils.py", line 85, in create_collapsing_task_group
+  |     async with anyio.create_task_group() as tg:
+  |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 815, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    |     await self.app(scope, receive, _send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 111, in log_requests
+    |     response = await call_next(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 89, in add_request_id
+    |     response = await call_next(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\trustedhost.py", line 36, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 70, in add_raw_body
+    |     return await call_next(request)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    |     await route.handle(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 1281, in handle
+    |     await super().handle(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 280, in handle
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 158, in app
+    |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 144, in app
+    |     response = await f(request)
+    |                ^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 706, in app
+    |     raw_response = await run_endpoint_function(
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 352, in run_endpoint_function
+    |     return await dependant.call(**values)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\tests\test_config.py", line 54, in fail
+    |     raise RuntimeError("test failure")
+    | RuntimeError: test failure
+    +------------------------------------
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 111, in log_requests
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 89, in add_request_id
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\trustedhost.py", line 36, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 70, in add_raw_body
+    return await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 1281, in handle
+    await super().handle(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 280, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 158, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 706, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 352, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\tests\test_config.py", line 54, in fail
+    raise RuntimeError("test failure")
+RuntimeError: test failure[0m
+[32m2026-11-29 12:36:20 | INFO     | d84a3bd1 | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-29 12:36:20 | INFO     | d84a3bd1 | Database engine created successfully[0m
+[32m2026-11-29 12:36:24 | INFO     | d84a3bd1 | Request: GET /api/v1/health/[0m
+[32m2026-11-29 12:36:24 | INFO     | d84a3bd1 | Response: GET /api/v1/health/ -> 200[0m
+[32m2026-11-29 12:36:24 | INFO     | d84a3bd1 | Request: GET /test-internal-error[0m
+[31m2026-11-29 12:36:24 | ERROR    | d84a3bd1 | Unhandled exception: test failure
+  + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_utils.py", line 85, in create_collapsing_task_group
+  |     async with anyio.create_task_group() as tg:
+  |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 815, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    |     await self.app(scope, receive, _send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 111, in log_requests
+    |     response = await call_next(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 89, in add_request_id
+    |     response = await call_next(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\trustedhost.py", line 36, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 70, in add_raw_body
+    |     return await call_next(request)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    |     await route.handle(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 1281, in handle
+    |     await super().handle(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 280, in handle
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 158, in app
+    |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 144, in app
+    |     response = await f(request)
+    |                ^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 706, in app
+    |     raw_response = await run_endpoint_function(
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 352, in run_endpoint_function
+    |     return await dependant.call(**values)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\tests\test_config.py", line 54, in fail
+    |     raise RuntimeError("test failure")
+    | RuntimeError: test failure
+    +------------------------------------
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 111, in log_requests
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 89, in add_request_id
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\trustedhost.py", line 36, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 70, in add_raw_body
+    return await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 1281, in handle
+    await super().handle(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 280, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 158, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 706, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 352, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\tests\test_config.py", line 54, in fail
+    raise RuntimeError("test failure")
+RuntimeError: test failure[0m
+[32m2026-11-29 12:36:55 | INFO     | 176009be | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-29 12:36:56 | INFO     | 176009be | Database engine created successfully[0m
+[32m2026-11-29 12:37:00 | INFO     | 176009be | Database initialized successfully[0m
+[32m2026-11-29 12:37:00 | INFO     | 176009be | 🔗 Generated google authorization URL[0m
+[32m2026-11-29 12:37:00 | INFO     | 176009be | 🔗 Generated github authorization URL[0m
+[32m2026-11-29 12:38:05 | INFO     | a9b5509c | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-29 12:38:05 | INFO     | a9b5509c | Database engine created successfully[0m
+[32m2026-11-29 12:38:59 | INFO     | b0111c93 | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-29 12:38:59 | INFO     | b0111c93 | Database engine created successfully[0m
+[32m2026-11-29 12:39:32 | INFO     | 4b69f8b0 | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-29 12:39:32 | INFO     | 4b69f8b0 | Database engine created successfully[0m
+[32m2026-11-29 13:16:25 | INFO     | aff5c857 | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-29 13:16:26 | INFO     | aff5c857 | Database engine created successfully[0m
+[32m2026-11-29 13:17:11 | INFO     | 0ed5b1ac | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-29 13:17:12 | INFO     | 0ed5b1ac | Database engine created successfully[0m
+[32m2026-11-29 13:17:57 | INFO     | cc6eb546 | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-29 13:17:57 | INFO     | cc6eb546 | Database engine created successfully[0m
+[32m2026-11-29 13:19:12 | INFO     | 26879d8d | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-29 13:19:12 | INFO     | 26879d8d | Database engine created successfully[0m
+[32m2026-11-29 13:19:43 | INFO     | b2be260b | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-29 13:19:43 | INFO     | b2be260b | Database engine created successfully[0m
+[32m2026-11-29 13:20:21 | INFO     | 149af742 | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-29 13:20:21 | INFO     | 149af742 | Database engine created successfully[0m
+[32m2026-11-29 22:23:34 | INFO     | 5564b48a | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-29 22:23:35 | INFO     | 5564b48a | Database engine created successfully[0m
+[32m2026-11-29 22:23:59 | INFO     | 5564b48a | Request: GET /api/v1/health/[0m
+[32m2026-11-29 22:23:59 | INFO     | 5564b48a | Response: GET /api/v1/health/ -> 200[0m
+[32m2026-11-29 22:23:59 | INFO     | 5564b48a | Request: GET /test-internal-error[0m
+[31m2026-11-29 22:23:59 | ERROR    | 5564b48a | Unhandled exception: test failure
+  + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_utils.py", line 85, in create_collapsing_task_group
+  |     async with anyio.create_task_group() as tg:
+  |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 815, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    |     await self.app(scope, receive, _send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 111, in log_requests
+    |     response = await call_next(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 89, in add_request_id
+    |     response = await call_next(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\trustedhost.py", line 36, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 70, in add_raw_body
+    |     return await call_next(request)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    |     raise app_exc from app_exc.__cause__ or app_exc.__context__
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    |     await route.handle(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 1281, in handle
+    |     await super().handle(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 280, in handle
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 158, in app
+    |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 144, in app
+    |     response = await f(request)
+    |                ^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 706, in app
+    |     raw_response = await run_endpoint_function(
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 352, in run_endpoint_function
+    |     return await dependant.call(**values)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Admin\PP\Chromos-Search\backend\tests\test_config.py", line 76, in fail
+    |     raise RuntimeError("test failure")
+    | RuntimeError: test failure
+    +------------------------------------
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 111, in log_requests
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 89, in add_request_id
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\trustedhost.py", line 36, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 193, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\app\main.py", line 70, in add_raw_body
+    return await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 168, in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 1281, in handle
+    await super().handle(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\routing.py", line 280, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 158, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 706, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\venv\Lib\site-packages\fastapi\routing.py", line 352, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\PP\Chromos-Search\backend\tests\test_config.py", line 76, in fail
+    raise RuntimeError("test failure")
+RuntimeError: test failure[0m
+[32m2026-11-29 22:23:59 | INFO     | 5564b48a | Database initialized successfully[0m

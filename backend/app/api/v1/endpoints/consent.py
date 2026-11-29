@@ -154,7 +154,8 @@ async def upload_photo(
         created_at=photo.created_at.isoformat() if photo.created_at else "",
     )
 
-@router.put("/social-links",response_model=ConsentProfileResponse)
+@router.put("/social-links", response_model=ConsentProfileResponse)
+@router.patch("/social-links", response_model=ConsentProfileResponse)
 async def update_social_links(
     data:SocialLinksRequest,
     current_user:User = Depends(get_current_user),
@@ -197,7 +198,7 @@ async def revoke_consent(
     return {"message":"Consent revoked successfully"}
 
 @router.get("/stats")
-async def revoke_consent(
+async def get_consent_stats(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -229,7 +230,6 @@ async def search_consent(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Only image files are allowed",
         )
-    file_bytes = await file.read()
     face_service = FaceRecognitionService()
     face_result = face_service.extract_face_embedding(file_bytes)
     if not face_result['face_detected']:

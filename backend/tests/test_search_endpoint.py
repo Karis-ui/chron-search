@@ -15,7 +15,15 @@ from app.core.security import create_access_token
 
 class FakeResult:
     def scalar_one_or_none(self):
-        return SimpleNamespace(id="test-user", is_active=True, role=SimpleNamespace(value="user"))
+        return SimpleNamespace(
+            id="test-user",
+            is_active=True,
+            role=SimpleNamespace(value="user"),
+            searches_count=0,
+            api_calls_count=0,
+            status="active",
+            tier="free",
+        )
 
 
 class FakeRedis:
@@ -48,6 +56,15 @@ class FakeFaceService:
 class FakeSession:
     async def execute(self, statement):
         return FakeResult()
+
+    def add(self, obj):
+        pass
+
+    async def commit(self):
+        pass
+
+    async def refresh(self, obj):
+        pass
 
 
 class FakeRowsResult:

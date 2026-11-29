@@ -17,7 +17,7 @@ from functools import wraps
 import time
 
 from app.core.config import settings
-from app.core.exceptions import DatabaseException
+from app.core.exceptions import DatabaseException, ChronosException
 from app.core.logger import logger, log_db_operation
 
 Base = declarative_base()
@@ -28,28 +28,39 @@ def get_async_engine() -> AsyncEngine:
     global async_engine
     
     if async_engine is None:
-        logger.info(f"Creating async database engine for {settings.POSTGRES_HOST}:{settings.POSTGRES_PORT}/{settings.POSTGRES_DB}")
+        db_url = settings.DATABASE_URL
+        masked_url = db_url.split("@")[-1] if "@" in db_url else db_url
+        logger.info(f"Creating async database engine for {masked_url}")
         
         try:
-            async_engine = create_async_engine(
-                settings.DATABASE_URL,
-                echo=settings.POSTGRES_ECHO,
-                pool_size=settings.POSTGRES_POOL_SIZE,
-                max_overflow=settings.POSTGRES_MAX_OVERFLOW,
-                pool_timeout=settings.POSTGRES_POOL_TIMEOUT,
-                pool_pre_ping=settings.POSTGRES_POOL_PRE_PING,
-                pool_recycle=settings.POSTGRES_POOL_RECYCLE,
-                poolclass=AsyncAdaptedQueuePool,
-                connect_args={
+            if "sqlite" in db_url:
+                async_engine = create_async_engine(
+                    db_url,
+                    echo=settings.POSTGRES_ECHO,
+                )
+            else:
+                connect_args = {
                     "timeout": 30,
                     "command_timeout": 60,
-                    "ssl": "require" if settings.POSTGRES_SSL else False,
                     "server_settings": {
                         "application_name": "chronos_search",
                         "timezone": "UTC",
                     }
                 }
-            )
+                if settings.POSTGRES_SSL or "ssl=require" in db_url or "sslmode=require" in db_url:
+                    connect_args["ssl"] = "require"
+
+                async_engine = create_async_engine(
+                    db_url,
+                    echo=settings.POSTGRES_ECHO,
+                    pool_size=settings.POSTGRES_POOL_SIZE,
+                    max_overflow=settings.POSTGRES_MAX_OVERFLOW,
+                    pool_timeout=settings.POSTGRES_POOL_TIMEOUT,
+                    pool_pre_ping=settings.POSTGRES_POOL_PRE_PING,
+                    pool_recycle=settings.POSTGRES_POOL_RECYCLE,
+                    poolclass=AsyncAdaptedQueuePool,
+                    connect_args=connect_args,
+                )
             
             @event.listens_for(async_engine.sync_engine, "connect")
             def connect(dbapi_connection, connection_record):
@@ -82,14 +93,18 @@ AsyncSessionLocal = async_sessionmaker(
     autoflush=False,
 )
 
-sync_engine = create_engine(
-    settings.DATABASE_URL_SYNC,
-    echo=False,
-    pool_size=5,
-    pool_recycle=3600,
-    pool_pre_ping=True,
-    poolclass=QueuePool,
-)
+sync_db_url = settings.DATABASE_URL_SYNC
+if "sqlite" in sync_db_url:
+    sync_engine = create_engine(sync_db_url, echo=False)
+else:
+    sync_engine = create_engine(
+        sync_db_url,
+        echo=False,
+        pool_size=5,
+        pool_recycle=3600,
+        pool_pre_ping=True,
+        poolclass=QueuePool,
+    )
 
 SyncSessionLocal = sessionmaker(
     sync_engine,
@@ -103,9 +118,19 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
         try:
             yield session
             await session.commit()
+        except ChronosException:
+            await session.rollback()
+            raise
         except Exception as e:
             await session.rollback()
-            logger.error(f"Database transaction failed: {str(e)}", exc_info=True)
+            error_str = str(e)
+            if "Name or service not known" in error_str or "Connection refused" in error_str or "Cannot connect to host" in error_str or "gaierror" in error_str:
+                logger.error(f"Database connection unreachable: {error_str}")
+                raise DatabaseException(
+                    message="Database service is currently unreachable. Please verify database connection settings.",
+                    details={"error": error_str}
+                )
+            logger.error(f"Database transaction failed: {error_str}", exc_info=True)
             raise
         finally:
             await session.close()
@@ -236,7 +261,7 @@ async def check_database_health() -> Dict[str, Any]:
 async def init_db(create_tables: bool = True) -> None:
     try:
         async with get_async_engine().begin() as conn:
-            if settings.ENABLE_TIMESCALEDB:
+            if settings.ENABLE_TIMESCALEDB and "postgresql" in settings.DATABASE_URL:
                 await conn.execute(text("CREATE EXTENSION IF NOT EXISTS timescaledb CASCADE"))
             
             if create_tables:
@@ -245,7 +270,7 @@ async def init_db(create_tables: bool = True) -> None:
             logger.info("Database initialized successfully")
             
     except Exception as e:
-        logger.error(f"Database initialization failed: {str(e)}", exc_info=True)
+        logger.error(f"Database initialization failed: {str(e)}")
         raise DatabaseException(
             message="Database initialization failed",
             details={"error": str(e)}

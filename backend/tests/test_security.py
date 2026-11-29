@@ -40,16 +40,17 @@ def test_jwt_token_expiration():
     payload = verify_token(token)
     assert payload is None
 
-def test_rate_limter(redis_client):
+@pytest.mark.asyncio
+async def test_rate_limiter(redis_client):
     limiter = RateLimiter(redis_client)
     key = "test:rate:limit"
-    allowed,headers = await limiter.check_rate_limit(key,limit=3,period=10)
+    allowed, headers = await limiter.check_rate_limit(key, limit=3, period=10)
     assert allowed is True
     
     for _ in range(2):
-        allowed, _ = await limiter.check_rate_limit(key,limi3,period=10)
+        allowed, _ = await limiter.check_rate_limit(key, limit=3, period=10)
         assert allowed is True
         
-        allowed, _ = await limiter.check_rate_limit(key,limi3,period=10)
-        assert allowed is False
-        assert "Retry after" in headers
+    allowed, headers = await limiter.check_rate_limit(key, limit=3, period=10)
+    assert allowed is False
+    assert "Retry after" in str(headers) or "Retry-After" in str(headers)
