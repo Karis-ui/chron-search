@@ -1,4 +1,5 @@
 import apiClient from "../client";
+import { API_CONFIG } from "../../constants/config";
 
 export type OAuthProvider = "google" | "github" | "microsoft" | "apple" | "linkedin";
 export interface OAuthProviderInfo {
@@ -31,7 +32,7 @@ export const oauthApi = {
         return response.providers;
     },
     getAuthorizeUrl: (provider: OAuthProvider, redirectUri?: string): string => {
-        const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+        const baseUrl = API_CONFIG.baseURL;
         const params = new URLSearchParams();
         if (redirectUri) params.set('redirect_uri', redirectUri);
         const queryString = params.toString();
@@ -39,7 +40,7 @@ export const oauthApi = {
     },
 
     getLinkUrl: (provider: OAuthProvider, returnUrl: string): string => {
-        const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+        const baseUrl = API_CONFIG.baseURL;
         const params = new URLSearchParams();
         params.set('return_url', returnUrl);
         const queryString = params.toString();

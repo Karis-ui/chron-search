@@ -5,6 +5,7 @@ import axios, {
     type InternalAxiosRequestConfig,
 } from 'axios';
 import { toast } from 'react-hot-toast';
+import { API_CONFIG, WS_CONFIG } from '../constants/config';
 
 interface ApiError {
     message?: string;
@@ -37,7 +38,7 @@ class ApiClient {
 
     constructor() {
         this.client = axios.create({
-            baseURL: 'https://chron-searches.up.railway.app',
+            baseURL: API_CONFIG.baseURL,
             timeout: 30000,
             withCredentials: true,
         });
@@ -221,8 +222,7 @@ class ApiClient {
         return response.data;
     }
     getWebSocketUrl(path: string): string {
-        const baseURL = import.meta.env.VITE_WS_URL || 'wss://chron-search.up.railway.app/';
-        return `${baseURL}${path}`;
+        return `${WS_CONFIG.baseURL.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
     }
 }
 export const apiClient = new ApiClient();
