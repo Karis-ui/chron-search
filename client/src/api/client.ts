@@ -37,7 +37,7 @@ class ApiClient {
 
     constructor() {
         this.client = axios.create({
-            baseURL: 'https://chron-search.up.railway.app',
+            baseURL: 'https://chron-searches.up.railway.app',
             timeout: 30000,
             withCredentials: true,
         });
