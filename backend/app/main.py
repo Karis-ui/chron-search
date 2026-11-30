@@ -52,7 +52,7 @@ async def lifespan(app: FastAPI):
     await RedisConnectionPool.close_pool()
     logger.info("✅ Redis connections closed")
 
-def create_app() -> ASGIApp:
+def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.PROJECT_NAME,
         description=settings.PROJECT_DESCRIPTION,
@@ -167,8 +167,8 @@ def create_app() -> ASGIApp:
             "timestamp": time.time(),
         }
     
-    return CORSMiddleware(
-        app=app,
+    app.add_middleware(
+        CORSMiddleware,
         allow_origins=settings.ALLOWED_ORIGINS,
         allow_origin_regex=r"https://.*(\.vercel\.app|\.up\.railway\.app)",
         allow_credentials=True,
@@ -185,6 +185,8 @@ def create_app() -> ASGIApp:
         ],
         expose_headers=["X-Correlation-ID", "X-Response-Time"],
     )
+
+    return app
 
 app = create_app()
 
