@@ -130,7 +130,7 @@ export const useConsent = () => {
             subjectConsentConfirmed: boolean;
             min_similarity: number;
             limit: number;
-        }) => consentApi.search(file, min_similarity, limit, subjectConsentConfirmed),
+        }) => consentApi.search(file, subjectConsentConfirmed, min_similarity, limit),
         onSuccess: () => {
             toast.success('Search completed');
         },

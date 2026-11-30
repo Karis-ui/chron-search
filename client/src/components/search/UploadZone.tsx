@@ -9,6 +9,7 @@ import {
     FiEye,
     FiCamera,
     FiShield,
+    FiCpu,
 } from 'react-icons/fi';
 import { toast } from 'react-toastify'
 import { GradientButton } from '../common/GradientButton';

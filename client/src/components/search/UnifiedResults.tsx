@@ -27,9 +27,9 @@ interface UnifiedResultsProps {
 export const UnifiedResults: React.FC<UnifiedResultsProps> = ({
     results,
     onContact,
-    onClaim,
+    onClaim: _onClaim,
     onViewProfile,
-    onResultClick,
+    onResultClick: _onResultClick,
 }) => {
     const [sortBy, setSortBy] = useState<SortBy>('similarity');
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');

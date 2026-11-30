@@ -24,7 +24,6 @@ import {
     FiTarget,
     FiCalendar,
     FiClock,
-    FiMapPin,
     FiBarChart2,
     FiTrendingUp,
     FiActivity,
