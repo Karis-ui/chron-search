@@ -1,7 +1,7 @@
 import asyncio
 import time
 from typing import List, Dict, Any, Optional, Set
-from datetime import datetime, timedelta
+from datetime import datetime
 import numpy as np
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, or_, desc, text
@@ -9,7 +9,6 @@ from sqlalchemy import select, and_, or_, desc, text
 from app.core.logger import logger, log_search, log_performance
 from app.models.domain import SocialPost, SearchResult, SearchHistory, SearchStatus
 from app.services.ml_service import FaceRecognitionService, VoiceRecognitionService, HybridMatchingService
-from app.services.social_crawler import SocialCrawlerService
 from app.core.redis_client import CacheService
 from app.core.exceptions import SearchException, MLException
 from app.services.consent_service import ConsentService
@@ -21,14 +20,12 @@ class SearchOrchestrator:
         cache: CacheService,
         face_service: FaceRecognitionService,
         voice_service: VoiceRecognitionService,
-        crawler: SocialCrawlerService,
     ):
         self.db = db
         self.cache = cache
         self.face_service = face_service
         self.voice_service = voice_service
         self.hybrid_service = HybridMatchingService()
-        self.crawler = crawler
     
     @log_performance(threshold_ms=5000)
     async def execute_search(
@@ -45,68 +42,35 @@ class SearchOrchestrator:
     ) -> Dict[str, Any]: 
         start_time = time.time()
         try:
-            cutoff_date = datetime.utcnow() - timedelta(days=time_range_days)
-            await self._update_progress(progress_callback,10,"Calculating time window....")
-            consent_searches = []
-            if face_embedding is not None and biometric_type in ['face','hybrid']:
-                try:
-                    await self._update_progress(progress_callback,10,"Searching consent profiles...")
-                    consent_service = ConsentService(self.db)
-                    consent_matches = await consent_service.search_consent_profiles(
-                        target_embedding=face_embedding,min_similarity=min_confidence,limit=100
-                    )
-                    logger.info(f"🟢 Found {len(consent_matches)} consent matches")
-                    for idx,match in enumerate(consent_matches):
-                        try:
-                            await consent_service.log_search_appearances(
-                                profile_id=match["profile_id"],
-                            search_task_id=task_id,
-                            similarity=match["similarity"],
-                            confidence_level=match["confidence_level"],
-                            rank_position=idx + 1,
-                            searcher_id=user_id,
-                            searcher_tier="free",
-                            )
-                        except Exception as e:
-                            logger.warning(f"Failed to log consent appearance:")
+            if biometric_type != "face" or face_embedding is None:
+                raise SearchException(
+                    message="This release supports face-photo searches only."
+                )
 
-                except Exception as e:
-                    logger.error(f"Consent search failed: {str(e)}")
-                    consent_matches = []
-            
-            await self._update_progress(progress_callback,20,"Searching public profiles...")
-            posts = await self.crawler.fetch_platform_posts(
-                platforms=platforms,
-                since_date=cutoff_date,
-                limit=1000,
+            await self._update_progress(progress_callback, 10, "Preparing opt-in profile search...")
+            consent_matches = []
+            await self._update_progress(progress_callback, 20, "Searching opted-in profiles...")
+            consent_service = ConsentService(self.db)
+            consent_matches = await consent_service.search_consent_profiles(
                 target_embedding=face_embedding,
-                progress_callback=progress_callback,
+                min_similarity=min_confidence,
+                limit=100,
             )
-        
-            total_scanned = len(posts)
-            logger.info(f"📊 Fetched {total_scanned} social posts")
-        
-            await self._update_progress(
-                progress_callback,
-                45,
-                f"Analyzing {total_scanned} social posts...",
-            )
-            posts_with_emb = [p for p in posts if p.face_embedding is not None]
-        
+            logger.info(f"Found {len(consent_matches)} opted-in profile matches")
+            for idx, match in enumerate(consent_matches):
+                await consent_service.log_search_appearances(
+                    profile_id=match["profile_id"],
+                    search_task_id=task_id,
+                    similarity=match["similarity"],
+                    confidence_level=match["confidence_level"],
+                    rank_position=idx + 1,
+                    searcher_id=user_id,
+                    searcher_tier="free",
+                )
+
             social_matches = []
-            if posts_with_emb and face_embedding is not None:
-                await self._update_progress(progress_callback, 60, "Comparing biometrics...")
-            
-            social_matches = await self._perform_matching(
-                target_face=face_embedding,
-                target_voice=voice_embedding,
-                posts=posts_with_emb,
-                min_confidence=min_confidence,
-                biometric_type=biometric_type,
-            )
-            
-            logger.info(f"🔵 Found {len(social_matches)} social matches")
-            await self._update_progress(progress_callback, 80, "Ranking results...")
+            total_scanned = 0
+            await self._update_progress(progress_callback, 80, "Ranking opt-in profile matches...")
             
             unified_consent = [
                 {
@@ -132,34 +96,10 @@ class SearchOrchestrator:
                 for m in consent_matches
             ]
             
-            unified_social = []
-            for m in social_matches:
-                post = m["post"]
-                unified_social.append({
-                    "source": "social",
-                    "post_id": str(post.id),
-                    "platform": post.platform.value if hasattr(post.platform, 'value') else str(post.platform),
-                    "url": post.platform_url,
-                    "thumbnail": post.thumbnail_url or post.media_url,
-                    "posted_at": post.posted_at.isoformat() if post.posted_at else None,
-                    "caption": post.caption,
-                    "author_username": post.author_username,
-                    "author_full_name": post.author_full_name,
-                    "likes": post.likes or 0,
-                    "shares": post.shares or 0,
-                    "comments": post.comments or 0,
-                    "location": post.location,
-                    "similarity": m["similarity"],
-                    "confidence_level": self._get_confidence_level(m["similarity"]),
-                    "face_score": m.get("face_score", 0),
-                    "voice_score": m.get("voice_score", 0),
-                    "match_type": m.get("match_type", "face"),
-                })
-        
-            all_matches = unified_consent + unified_social
+            all_matches = unified_consent
         
             for match in all_matches:
-                source_boost = 1.1 if match["source"] == "consent" else 1.0
+                source_boost = 1.1
                 match["final_score"] = match["similarity"] * source_boost
         
             all_matches.sort(key=lambda x: x["final_score"], reverse=True)
@@ -167,7 +107,7 @@ class SearchOrchestrator:
             for idx, match in enumerate(all_matches):
                 match["rank"] = idx + 1
         
-            await self._update_progress(progress_callback, 90, "Saving results...")
+            await self._update_progress(progress_callback, 90, "Saving opt-in profile matches...")
         
             if social_matches:
                 await self._store_results(task_id, social_matches, user_id)
@@ -183,13 +123,13 @@ class SearchOrchestrator:
             await self._update_progress(
                 progress_callback,
                 100,
-                f"Found {len(all_matches)} matches ({len(consent_matches)} consent, {len(social_matches)} social)",
+                f"Found {len(all_matches)} opt-in profile matches",
             )
         
             log_search(
                 task_id=task_id,
                 user_id=user_id or "anonymous",
-                platforms=platforms,
+                platforms=[],
                 time_range_days=time_range_days,
                 results_count=len(all_matches),
                 duration_ms=(time.time() - start_time) * 1000,

@@ -1,6 +1,6 @@
 import apiClient from "../client";
 export interface ConsentGrantData {
-    display_name?: string;
+    display_name: string;
     bio?: string;
     location?: string;
     occupation?: string;
@@ -142,8 +142,11 @@ export const consentApi = {
     getStats: async (): Promise<ConsentStats> => {
         return apiClient.get<ConsentStats>('/api/v1/consent/stats');
     },
-    updateSocialLinks: async (links: SocialLinks): Promise<ConsentProfile> => {
-        return apiClient.patch<ConsentProfile>('/api/v1/consent/social-links', links);
+    updateSocialLinks: async (profileId: string, links: SocialLinks): Promise<ConsentProfile> => {
+        return apiClient.patch<ConsentProfile>('/api/v1/consent/social-links', {
+            profile_id: profileId,
+            social_links: links,
+        });
     },
     revokeConsent: async (reason?: string): Promise<ConsentStatus> => {
         return apiClient.delete('/api/v1/consent/revoke', {
@@ -152,11 +155,13 @@ export const consentApi = {
     },
     search: async (
         file: File,
+        subjectConsentConfirmed: boolean,
         minSimilarity: number = 0.68,
         limit: number = 50
     ): Promise<ConsentSearchResponse> => {
         const formData = new FormData();
         formData.append('file', file);
+        formData.append('subject_consent_confirmed', String(subjectConsentConfirmed));
         formData.append('min_similarity', minSimilarity.toString());
         formData.append('limit', limit.toString());
         return apiClient.post<ConsentSearchResponse>('/api/v1/consent/search', formData, {

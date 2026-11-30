@@ -6,12 +6,9 @@ import {
     FiFile,
     FiX,
     FiCheck,
-    FiZap,
     FiEye,
-    FiClock,
-    FiCpu,
     FiCamera,
-    FiFilm,
+    FiShield,
 } from 'react-icons/fi';
 import { toast } from 'react-toastify'
 import { GradientButton } from '../common/GradientButton';
@@ -32,7 +29,7 @@ interface UploadZoneProps {
 export const UploadZone: React.FC<UploadZoneProps> = ({
     onUpload,
     onClear,
-    acceptedTypes = ['image/*', 'video/*'],
+    acceptedTypes = ['image/*'],
     maxSize = 50 * 1024 * 1024, // 50MB
     className = '',
     isUploading = false,
@@ -44,7 +41,6 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
     const [isDragging, setIsDragging] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const [scanning, setScanning] = useState(false);
-    const videoRef = useRef<HTMLVideoElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // ── Dropzone config ──
@@ -97,11 +93,9 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
     }, [onClear]);
 
     // ── Determine file type ──
-    const isVideo = file?.type.startsWith('video/');
     const isImage = file?.type.startsWith('image/');
 
-    // ── File icon ──
-    const FileIcon = isVideo ? FiFilm : isImage ? FiCamera : FiFile;
+    const FileIcon = isImage ? FiCamera : FiFile;
 
     // ── Scan lines animation ──
     useEffect(() => {
@@ -163,20 +157,11 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
                 {/* ── Preview ── */}
                 {preview ? (
                     <div className="relative h-full flex items-center justify-center p-4">
-                        {isVideo ? (
-                            <video
-                                ref={videoRef}
-                                src={preview}
-                                controls
-                                className="max-h-[400px] rounded-lg shadow-2xl"
-                            />
-                        ) : (
-                            <img
-                                src={preview}
-                                alt="Upload preview"
-                                className="max-h-[400px] rounded-lg shadow-2xl object-contain"
-                            />
-                        )}
+                        <img
+                            src={preview}
+                            alt="Upload preview"
+                            className="max-h-[400px] rounded-lg shadow-2xl object-contain"
+                        />
 
                         {/* ── File info overlay ── */}
                         <motion.div
@@ -261,25 +246,21 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
                         </div>
 
                         <h3 className="text-lg font-semibold text-gray-300 mb-2">
-                            {isDragActive ? 'Release to Upload' : 'Drop Your Media Here'}
+                            {isDragActive ? 'Release to Upload' : 'Drop a Face Photo Here'}
                         </h3>
 
                         <p className="text-sm text-gray-500 max-w-md mb-4">
-                            Upload a photo or video containing a face for biometric search
+                            Search only active Chronos profiles whose subjects explicitly opted in.
                         </p>
 
                         <div className="flex flex-wrap justify-center gap-3 text-xs text-gray-500">
                             <span className="flex items-center gap-1 px-3 py-1.5 bg-white/5 rounded-full border border-white/5">
                                 <FiEye className="w-3 h-3 text-cyan-400" />
-                                Face Detection
+                                Face Matching
                             </span>
                             <span className="flex items-center gap-1 px-3 py-1.5 bg-white/5 rounded-full border border-white/5">
-                                <FiZap className="w-3 h-3 text-purple-400" />
-                                Voice Recognition
-                            </span>
-                            <span className="flex items-center gap-1 px-3 py-1.5 bg-white/5 rounded-full border border-white/5">
-                                <FiClock className="w-3 h-3 text-green-400" />
-                                6-Month Search
+                                <FiShield className="w-3 h-3 text-green-400" />
+                                Explicit Opt-In
                             </span>
                         </div>
 

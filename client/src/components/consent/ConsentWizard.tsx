@@ -18,7 +18,7 @@ interface ConentWizardProps {
 
 type WizardStep = 'terms' | 'photos' | 'socials' | 'review' | 'success';
 
-const STEP_ORDER: WizardStep[] = ['terms', 'photos', 'socials', 'review', 'success'];
+const STEP_ORDER: WizardStep[] = ['terms', 'review', 'photos', 'socials', 'success'];
 
 export const ConsentWizard: React.FC<ConentWizardProps> = ({
     onComplete,
@@ -42,11 +42,6 @@ export const ConsentWizard: React.FC<ConentWizardProps> = ({
     const goBack = useCallback(() => {
         setWizardStep(Math.max(1, wizardStep - 1));
     }, [wizardStep]);
-
-    const goToStep = useCallback((step: number) => {
-        const safeStep = Math.max(1, Math.min(step, STEP_ORDER.length));
-        setWizardStep(safeStep);
-    }, []);
 
     const handleCancel = useCallback(() => {
         resetWizard();
@@ -107,7 +102,6 @@ export const ConsentWizard: React.FC<ConentWizardProps> = ({
                                 <ConsentReview
                                     onNext={goNext}
                                     onBack={goBack}
-                                    onEditStep={goToStep}
                                 />
                             )}
 

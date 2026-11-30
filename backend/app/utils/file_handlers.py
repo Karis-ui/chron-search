@@ -29,7 +29,7 @@ async def save_uploaded_file(
         timestamp = datetime.utcnow().strftime("%Y%m%d")
         new_filename = f"{timestamp}_{unique_id}{ext}"
         
-        upload_dir = Path(settings.UPLOAD_DIR or "uploads") / subfolder
+        upload_dir = Path(settings.STATIC_DIR or "static") / subfolder
         upload_dir.mkdir(parents=True, exist_ok=True)
         
         file_path = upload_dir / new_filename

@@ -9,9 +9,9 @@ interface ConsentProgressProps {
 
 const STEPS = [
     { id: 1, label: 'Consent', icon: FiUser },
-    { id: 2, label: 'Photos', icon: FiCamera },
-    { id: 3, label: 'Socials', icon: FiLink },
-    { id: 4, label: 'Review', icon: FiEye },
+    { id: 2, label: 'Profile', icon: FiEye },
+    { id: 3, label: 'Photos', icon: FiCamera },
+    { id: 4, label: 'Socials', icon: FiLink },
     { id: 5, label: 'Complete', icon: FiAward },
 ];
 

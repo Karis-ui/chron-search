@@ -36,6 +36,7 @@ export const useSearch = () => {
     const searchMutation = useMutation({
         mutationFn: async (data: {
             file: File;
+            subjectConsentConfirmed: boolean;
             timeRange?: number;
             platforms?: string[];
             minConfidence?: number;
@@ -45,6 +46,7 @@ export const useSearch = () => {
             }
             const response = await searchApi.initiate({
                 media_file: data.file,
+                subject_consent_confirmed: data.subjectConsentConfirmed,
                 time_range_days: data.timeRange || filters.timeRange,
                 platforms: data.platforms || filters.platforms,
                 min_confidence: data.minConfidence || filters.minConfidence,
@@ -208,7 +210,7 @@ export const useSearch = () => {
         isConnected,
         filters,
         setSearchTime,
-        initiateSearch: searchMutation.mutate,
+        initiateSearch: searchMutation.mutateAsync,
         isSearching,
         isExporting,
         exportResults,

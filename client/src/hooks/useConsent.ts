@@ -105,7 +105,8 @@ export const useConsent = () => {
     });
 
     const socialLinksMutation = useMutation({
-        mutationFn: (links: SocialLinks) => consentApi.updateSocialLinks(links),
+        mutationFn: ({ profileId, links }: { profileId: string; links: SocialLinks }) =>
+            consentApi.updateSocialLinks(profileId, links),
         onSuccess: (data) => {
             setProfile(data);
             queryClient.invalidateQueries({ queryKey: ['consent'] });
@@ -121,13 +122,15 @@ export const useConsent = () => {
     const searchMutation = useMutation({
         mutationFn: ({
             file,
+            subjectConsentConfirmed,
             min_similarity,
             limit
         }: {
             file: File;
+            subjectConsentConfirmed: boolean;
             min_similarity: number;
             limit: number;
-        }) => consentApi.search(file, min_similarity, limit),
+        }) => consentApi.search(file, min_similarity, limit, subjectConsentConfirmed),
         onSuccess: () => {
             toast.success('Search completed');
         },
@@ -138,17 +141,17 @@ export const useConsent = () => {
         },
     });
 
-    const grantConsent = useCallback((data: ConsentGrantData) => {
+    const grantConsent = useCallback(async (data: ConsentGrantData) => {
         setLoading('isGranting', true);
         setError(null);
-        grantMutation.mutate(data);
-    }, []);
+        return grantMutation.mutateAsync(data);
+    }, [grantMutation.mutateAsync]);
 
-    const updateSocialLinks = useCallback((links: SocialLinks) => {
+    const updateSocialLinks = useCallback(async (profileId: string, links: SocialLinks) => {
         setLoading('isUpdating', true);
         setError(null);
-        socialLinksMutation.mutate(links);
-    }, []);
+        return socialLinksMutation.mutateAsync({ profileId, links });
+    }, [socialLinksMutation.mutateAsync]);
 
     const revokeConsent = useCallback((reason?: string) => {
         setLoading('isRevoking', true);
@@ -162,9 +165,14 @@ export const useConsent = () => {
         return uploadPhotoMutation.mutateAsync({ profile_id, file, is_primary });
     }, []);
 
-    const search = useCallback((file: File, min_similarity: number, limit: number) => {
+    const search = useCallback((
+        file: File,
+        subjectConsentConfirmed: boolean,
+        min_similarity: number,
+        limit: number
+    ) => {
         setError(null);
-        searchMutation.mutate({ file, min_similarity, limit });
+        searchMutation.mutate({ file, subjectConsentConfirmed, min_similarity, limit });
     }, []);
 
     const refreshStatus = useCallback(

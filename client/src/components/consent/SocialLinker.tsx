@@ -18,7 +18,8 @@ import { GlassCard } from '../common/GlassCard';
 import { GradientButton } from '../common/GradientButton';
 import { GlitchText } from '../common/GlitchText';
 import { useConsent } from '../../hooks/useConsent';
-import { toast } from 'react-toastify';
+import { toast } from 'react-hot-toast';
+import { useConsentStore } from '../../store/consentStore';
 
 interface PlatformConfig {
     id: string;
@@ -118,6 +119,7 @@ interface SocialLinkerProps {
 
 export const SocialLinker: React.FC<SocialLinkerProps> = ({ onNext, onBack }) => {
     const { updateSocialLinks } = useConsent();
+    const { profile } = useConsentStore();
     const [links, setLinks] = useState<Record<string, string>>({});
     const [isSaving, setIsSaving] = useState(false);
 
@@ -150,20 +152,25 @@ export const SocialLinker: React.FC<SocialLinkerProps> = ({ onNext, onBack }) =>
         }
 
         if (Object.keys(fullLinks).length === 0) {
-            toast.error('Please enter at least one social link');
+            onNext();
             return;
         }
 
+        if (!profile?.id) {
+            toast.error('Create your opt-in profile before adding social links');
+            return;
+        }
+
+        setIsSaving(true);
         try {
-            await updateSocialLinks(fullLinks as any);
-        } catch (err) {
-            console.log('Failed to update social links', err);
-            toast.error('Failed to update social links');
+            await updateSocialLinks(profile.id, fullLinks);
+            onNext();
+        } catch {
+            return;
         } finally {
             setIsSaving(false);
         }
-        onNext();
-    }, [links, updateSocialLinks]);
+    }, [links, profile?.id, updateSocialLinks, onNext]);
 
     const handleSkip = useCallback(() => {
         onNext();

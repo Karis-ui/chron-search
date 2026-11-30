@@ -21,7 +21,7 @@ from app.schemas.consent import (
 )
 from app.services.consent_service import ConsentService
 from app.services.ml_service import FaceRecognitionService
-from app.utils.file_handlers import save_uploaded_file
+from app.utils.file_handlers import delete_file, save_uploaded_file
 
 router = APIRouter(prefix="/consent", tags=["Consent"])
 
@@ -97,6 +97,7 @@ async def grant_consent(
         occupation=data.occupation,
         company=data.company,
         consent_version=data.consent_version,
+        accept_terms=data.accept_terms,
         ip_address=ip_address,
         user_agent=user_agent,
         contact_email=data.contact_email,
@@ -120,29 +121,37 @@ async def upload_photo(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Only image files are allowed",
         )
-    file_bytes = await file.read()
+    file_bytes = await file.read(10 * 1024 * 1024 + 1)
     if len(file_bytes) > 10 * 1024 * 1024: 
         raise HTTPException(
             status_code = status.HTTP_413_CONTENT_TOO_LARGE,detail="Photo too large. Max 10MB"
         )   
     
-    file_url = await save_uploaded_file(file_bytes,file.filename,subfolder="consent")
     service = ConsentService(db)
-
     status_data = await service.get_user_consent_status(str(current_user.id))
-    if not status_data['has_profile'] or not status_data['consent_given']:
+    if (
+        not status_data['has_profile']
+        or not status_data['consent_given']
+        or not status_data['is_active']
+    ):
         raise ChronosException(
             message="User must have a profile and have granted consent before uploading photos",
             status_code=status.HTTP_403_FORBIDDEN,
         )
-    
-    photo = await service.add_photo(
+
+    file_url = await save_uploaded_file(file_bytes, file.filename or "photo.jpg", subfolder="consent")
+    try:
+        photo = await service.add_photos(
         profile_id=profile_id,
+        user_id=str(current_user.id),
         photo_bytes=file_bytes,
         photo_url=file_url,
         thumbnail_url=file_url,
         is_primary=is_primary,
-    )
+        )
+    except Exception:
+        await delete_file(file_url)
+        raise
     return ConsentPhotoResponse(
         id=str(photo.id),
         photo_url=photo.photo_url,
@@ -170,6 +179,7 @@ async def update_social_links(
         )
     profile = await service.update_social_links(
         profile_id=data.profile_id,
+        user_id=str(current_user.id),
         social_links=data.social_links,
     )
     return serialize_profile(profile)
@@ -190,7 +200,8 @@ async def revoke_consent(
         )
     ip_address = request.client.host if request.client else None
     await service.revoke_consent(
-        profile_id=data.profile_id,
+        profile_id=str(status_data["profile"].id),
+        user_id=str(current_user.id),
         ip_address=ip_address,
         reason=data.reason
     )
@@ -216,6 +227,7 @@ async def get_consent_stats(
 @router.post('/search',response_model=ConsentSearchResponse)
 async def search_consent(
     file: UploadFile = File(...),
+    subject_consent_confirmed: bool = Form(False),
     min_similarity: float = Form(0.68),
     limit: int = Form(50),
     current_user: User = Depends(get_current_user),
@@ -223,16 +235,32 @@ async def search_consent(
 ):
     import time
     start_time = time.time()
-    file_bytes = await file.read()
+    if not subject_consent_confirmed:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Confirm that you are the subject or have their explicit consent.",
+        )
 
     if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Only image files are allowed",
         )
+    file_bytes = await file.read(50 * 1024 * 1024 + 1)
+    if len(file_bytes) > 50 * 1024 * 1024:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Uploaded image exceeds the maximum allowed size.",
+        )
     face_service = FaceRecognitionService()
-    face_result = face_service.extract_face_embedding(file_bytes)
-    if not face_result['face_detected']:
+    try:
+        face_result = face_service.extract_face_embedding(file_bytes)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+    if not face_result:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="No face detected in the image",

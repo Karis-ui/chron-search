@@ -18,14 +18,12 @@ import {
     FiUpload,
     FiFile,
     FiImage,
-    FiVideo,
     FiX,
     FiSearch,
     FiSliders,
     FiTarget,
     FiCalendar,
     FiClock,
-    FiGlobe,
     FiMapPin,
     FiBarChart2,
     FiTrendingUp,
@@ -43,8 +41,6 @@ import {
     FiMoreVertical,
     FiChevronDown,
     FiChevronUp,
-    FiPlay,
-    FiPause,
     FiRotateCcw,
     FiZoomIn,
     FiZoomOut,
@@ -76,8 +72,6 @@ import { HolographicCard } from '../common/HolographicCard';
 import { NotificationContainer, useNotification } from '../common/Notification';
 
 import { UploadZone } from './UploadZone';
-import { TimeScrubber } from './TimeScrubber';
-import { PlatformFilter } from './PlatformFilter';
 import { SearchStats } from './SearchStats';
 import { ConfidenceGauge } from './ConfidenceGauge';
 import { ResultCard } from './ResultCard';
@@ -168,8 +162,6 @@ interface AppNotification {
 interface DashboardState {
     uploadedFile: File | null;
     preview: string | null;
-    timeRange: number;
-    selectedPlatforms: string[];
     minConfidence: number;
     viewMode: ViewMode;
     panelTab: PanelTab;
@@ -218,6 +210,7 @@ export const SearchDashboard: React.FC = () => {
     const [selectedUnifiedResult, setSelectedUnifiedResult] = useState<UnifiedResult | null>(null);
     const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
     const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+    const [subjectConsentConfirmed, setSubjectConsentConfirmed] = useState(false);
 
     const {
         initiateSearch,
@@ -251,8 +244,6 @@ export const SearchDashboard: React.FC = () => {
     const [state, setState] = useState<DashboardState>({
         uploadedFile: null,
         preview: null,
-        timeRange: 180,
-        selectedPlatforms: [],
         minConfidence: 0.68,
         viewMode: 'unified',
         panelTab: 'parameters',
@@ -275,7 +266,6 @@ export const SearchDashboard: React.FC = () => {
     const containerRef = useRef<HTMLDivElement>(null);
     const resultsSectionRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const videoRef = useRef<HTMLVideoElement>(null);
 
     const mouseX = useMotionValue(0);
     const mouseY = useMotionValue(0);
@@ -289,7 +279,7 @@ export const SearchDashboard: React.FC = () => {
 
     const hasResults = results.length > 0;
     const hasUnifiedResults = unifiedResults.length > 0;
-    const canSearch = !!state.uploadedFile && !isSearchingMutation;
+    const canSearch = !!state.uploadedFile && subjectConsentConfirmed && !isSearchingMutation;
     const resultsCount = totalResults || storeTotalResults;
 
     const displayedResults = useMemo(() => {
@@ -397,10 +387,9 @@ export const SearchDashboard: React.FC = () => {
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         accept: {
             'image/*': ['.png', '.jpg', '.jpeg', '.webp'],
-            'video/*': ['.mp4', '.mov', '.webm'],
         },
         maxFiles: 1,
-        maxSize: 100 * 1024 * 1024,
+        maxSize: 50 * 1024 * 1024,
         noClick: true,
         noKeyboard: true,
         onDrop: (acceptedFiles) => {
@@ -469,6 +458,7 @@ export const SearchDashboard: React.FC = () => {
                 preview: URL.createObjectURL(file),
                 isPreviewPlaying: false,
             }));
+            setSubjectConsentConfirmed(false);
             clearResults();
             notification.success(`File "${file.name}" ready for search`);
             pushNotification('success', `File "${file.name}" ready for search`);
@@ -486,6 +476,7 @@ export const SearchDashboard: React.FC = () => {
             isModalOpen: false,
             isPreviewPlaying: false,
         }));
+        setSubjectConsentConfirmed(false);
         clearSearch();
         notification.info('Search cleared');
     }, [state.preview, clearSearch, notification]);
@@ -495,14 +486,17 @@ export const SearchDashboard: React.FC = () => {
             notification.error('Please upload a file first');
             return;
         }
+        if (!subjectConsentConfirmed) {
+            notification.error('Confirm that the photo is of you or someone who explicitly consented');
+            return;
+        }
 
         try {
             const startTime = performance.now();
 
             await initiateSearch({
                 file: state.uploadedFile,
-                timeRange: state.timeRange,
-                platforms: state.selectedPlatforms.length > 0 ? state.selectedPlatforms : undefined,
+                subjectConsentConfirmed,
                 minConfidence: state.minConfidence,
             });
 
@@ -524,8 +518,7 @@ export const SearchDashboard: React.FC = () => {
         }
     }, [
         state.uploadedFile,
-        state.timeRange,
-        state.selectedPlatforms,
+        subjectConsentConfirmed,
         state.minConfidence,
         initiateSearch,
         setSearchTime,
@@ -638,8 +631,6 @@ export const SearchDashboard: React.FC = () => {
     const handleResetFilters = useCallback(() => {
         setState((prev) => ({
             ...prev,
-            timeRange: 180,
-            selectedPlatforms: [],
             minConfidence: 0.68,
         }));
         notification.info('Filters reset');
@@ -906,36 +897,9 @@ export const SearchDashboard: React.FC = () => {
             case 'parameters':
                 return (
                     <div className="space-y-5">
-                        <div>
-                            <div className="flex items-center justify-between mb-2">
-                                <label className="text-xs text-gray-400 flex items-center gap-2">
-                                    <FiCalendar className="text-cyan-400" />
-                                    Time Window
-                                </label>
-                                <span className="text-sm font-mono text-cyan-400">
-                                    {state.timeRange} days
-                                </span>
-                            </div>
-                            <TimeScrubber
-                                min={1}
-                                max={180}
-                                value={state.timeRange}
-                                onChange={(value) => setState((prev) => ({ ...prev, timeRange: value }))}
-                                marks={[30, 60, 90, 120, 180]}
-                            />
-                        </div>
-
-                        <div>
-                            <label className="text-xs text-gray-400 flex items-center gap-2 mb-2">
-                                <FiGlobe className="text-purple-400" />
-                                Platforms ({state.selectedPlatforms.length || 'All'})
-                            </label>
-                            <PlatformFilter
-                                selected={state.selectedPlatforms}
-                                onChange={(platforms) =>
-                                    setState((prev) => ({ ...prev, selectedPlatforms: platforms }))
-                                }
-                            />
+                        <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3 text-xs text-gray-300">
+                            Searches include only active Chronos profiles with explicit subject opt-in.
+                            Public social platforms, video, and audio are not supported in this release.
                         </div>
 
                         <div>
@@ -984,24 +948,26 @@ export const SearchDashboard: React.FC = () => {
                                     initial={{ height: 0, opacity: 0 }}
                                     animate={{ height: 'auto', opacity: 1 }}
                                     exit={{ height: 0, opacity: 0 }}
-                                    className="space-y-3 overflow-hidden"
+                                    className="overflow-hidden"
                                 >
-                                    {['Face Detection', 'Voice Recognition', 'Emotion Analysis', 'Age Estimation'].map(
-                                        (option, idx) => (
-                                            <div key={idx} className="flex items-center justify-between text-xs">
-                                                <span className="text-gray-500">{option}</span>
-                                                <button className="w-8 h-4 bg-cyan-400/20 rounded-full relative">
-                                                    <motion.div
-                                                        className="absolute top-0.5 w-3 h-3 bg-cyan-400 rounded-full"
-                                                        animate={{ left: idx < 2 ? 'calc(100% - 14px)' : '2px' }}
-                                                    />
-                                                </button>
-                                            </div>
-                                        )
-                                    )}
+                                    <p className="pt-2 text-xs text-gray-500">
+                                        This milestone supports face matching from photos against opted-in profiles only.
+                                    </p>
                                 </motion.div>
                             )}
                         </AnimatePresence>
+
+                        <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-gray-300">
+                            <input
+                                type="checkbox"
+                                checked={subjectConsentConfirmed}
+                                onChange={(event) => setSubjectConsentConfirmed(event.target.checked)}
+                                className="mt-0.5 accent-cyan-400"
+                            />
+                            <span>
+                                I am the person in this photo or have their explicit consent to search for them.
+                            </span>
+                        </label>
 
                         <div className="flex gap-2 mt-4">
                             <GradientButton
@@ -1021,7 +987,11 @@ export const SearchDashboard: React.FC = () => {
                                 ) : (
                                     <>
                                         <FiUpload className="w-4 h-4" />
-                                        Upload File First
+                                        {!state.uploadedFile
+                                            ? 'Upload Photo First'
+                                            : !subjectConsentConfirmed
+                                                ? 'Confirm Subject Consent'
+                                                : 'Search In Progress'}
                                     </>
                                 )}
                             </GradientButton>
@@ -1220,8 +1190,6 @@ export const SearchDashboard: React.FC = () => {
         }
     }, [
         state.panelTab,
-        state.timeRange,
-        state.selectedPlatforms,
         state.minConfidence,
         state.showAdvanced,
         state.uploadedFile,
@@ -1473,6 +1441,8 @@ export const SearchDashboard: React.FC = () => {
                             <UploadZone
                                 onUpload={handleUpload}
                                 onClear={handleClear}
+                                acceptedTypes={['image/*']}
+                                maxSize={50 * 1024 * 1024}
                                 isUploading={isSearchingMutation}
                                 progress={progress}
                                 error={null}
@@ -1487,16 +1457,7 @@ export const SearchDashboard: React.FC = () => {
                             >
                                 <div className="flex items-center gap-3 p-3 bg-white/5 rounded-xl border border-white/5">
                                     <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500/20 to-purple-500/20 flex items-center justify-center">
-                                        {state.uploadedFile.type.startsWith('image/') && (
-                                            <FiImage className="text-cyan-400" />
-                                        )}
-                                        {state.uploadedFile.type.startsWith('video/') && (
-                                            <FiVideo className="text-purple-400" />
-                                        )}
-                                        {!state.uploadedFile.type.startsWith('image/') &&
-                                            !state.uploadedFile.type.startsWith('video/') && (
-                                                <FiFile className="text-gray-400" />
-                                            )}
+                                        <FiImage className="text-cyan-400" />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="text-sm text-white truncate">
@@ -1508,47 +1469,7 @@ export const SearchDashboard: React.FC = () => {
                                             {state.uploadedFile.type || 'unknown'}
                                         </p>
                                     </div>
-                                    <div className="flex items-center gap-1 text-[10px] text-gray-500 font-mono">
-                                        <FiMapPin className="w-3 h-3 text-pink-400" />
-                                        <span>EXIF</span>
-                                    </div>
                                 </div>
-
-                                {state.uploadedFile.type.startsWith('video/') && state.preview && (
-                                    <GlassCard className="p-4">
-                                        <div className="relative rounded-xl overflow-hidden aspect-video bg-black">
-                                            <video
-                                                ref={videoRef}
-                                                src={state.preview}
-                                                className="w-full h-full object-contain"
-                                                loop
-                                                muted
-                                                playsInline
-                                            />
-                                            <button
-                                                onClick={() => {
-                                                    if (!videoRef.current) return;
-                                                    if (state.isPreviewPlaying) {
-                                                        videoRef.current.pause();
-                                                    } else {
-                                                        videoRef.current.play();
-                                                    }
-                                                    setState((prev) => ({
-                                                        ...prev,
-                                                        isPreviewPlaying: !prev.isPreviewPlaying,
-                                                    }));
-                                                }}
-                                                className="absolute bottom-4 left-1/2 -translate-x-1/2 p-3 bg-black/60 backdrop-blur rounded-full hover:bg-black/80 transition-colors"
-                                            >
-                                                {state.isPreviewPlaying ? (
-                                                    <FiPause className="w-5 h-5 text-white" />
-                                                ) : (
-                                                    <FiPlay className="w-5 h-5 text-white" />
-                                                )}
-                                            </button>
-                                        </div>
-                                    </GlassCard>
-                                )}
                             </motion.div>
                         )}
 
@@ -1824,22 +1745,17 @@ export const SearchDashboard: React.FC = () => {
                                                 Ready to Search
                                             </p>
                                             <p className="text-sm text-gray-500 max-w-md mx-auto">
-                                                Upload a photo or video to begin searching across social
-                                                media platforms
+                                                Upload a face photo to search active Chronos profiles whose subjects explicitly opted in.
                                             </p>
 
                                             <div className="flex items-center justify-center gap-4 mt-6 text-xs text-gray-500">
                                                 <span className="flex items-center gap-1">
                                                     <FiImage className="text-cyan-400 w-3 h-3" />
-                                                    Images
+                                                    Photos only
                                                 </span>
                                                 <span className="flex items-center gap-1">
-                                                    <FiVideo className="text-purple-400 w-3 h-3" />
-                                                    Videos
-                                                </span>
-                                                <span className="flex items-center gap-1">
-                                                    <FiCpu className="text-green-400 w-3 h-3" />
-                                                    AI Powered
+                                                    <FiShield className="text-green-400 w-3 h-3" />
+                                                    Opt-in profiles only
                                                 </span>
                                             </div>
                                         </HolographicCard>

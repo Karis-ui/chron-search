@@ -4,23 +4,31 @@ from datetime import datetime
 from uuid import UUID
 
 class ConsentGrantRequest(BaseModel):
-    display_name: str
+    display_name: str = Field(..., min_length=1, max_length=255)
     bio: Optional[str] = None
     location: Optional[str] = None
     occupation: Optional[str] = None
     company: Optional[str] = None
     consent_version: str = "V1.0"
+    accept_terms: bool
     contact_email: Optional[str] = None
     allow_direct_messages: bool = True
     allow_email_contact: bool = False
     allow_phone_contact: bool = False
+
+    @validator("display_name")
+    def display_name_must_not_be_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Display name cannot be blank")
+        return value
 
 class SocialLinksRequest(BaseModel):
     profile_id: str
     social_links: Dict[str, str]
 
 class RevokeConsentRequest(BaseModel):
-    profile_id: str
+    profile_id: Optional[str] = None
     reason: Optional[str] = None
 
 class ConsentProfileResponse(BaseModel):

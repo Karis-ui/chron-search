@@ -32,6 +32,7 @@ def get_face_service() -> FaceRecognitionService:
 @router.post("/initiate", status_code=status.HTTP_200_OK)
 async def initiate_search(
     media_file: UploadFile = File(...),
+    subject_consent_confirmed: bool = Form(False),
     time_range_days: int = Form(180, ge=1, le=180),
     platforms: str = Form(""),
     min_confidence: float = Form(0.68, ge=0.0, le=1.0),
@@ -40,35 +41,12 @@ async def initiate_search(
     face_service: FaceRecognitionService = Depends(get_face_service),
     db: AsyncSession = Depends(get_db)
 ):
-    limits_service = LimitsService(db)
-    await limits_service.enforce_search_limit(current_user)
-
-    allowed, clamped_days = await limits_service.check_time_range(current_user, time_range_days)
-    time_range_days = clamped_days
-
-    platform_list = [p.strip().lower() for p in platforms.split(",") if p.strip()]
-    if not platform_list:
-        platform_list = ["instagram", "facebook", "twitter", "tiktok", "telegram", "reddit", "youtube"]
-
-    allowed, filtered_platforms = await limits_service.check_platforms_allowed(
-        current_user, platform_list
-    )
-    if not allowed:
+    if not subject_consent_confirmed:
         raise HTTPException(
-            status_code=403,
-            detail="None of the requested platforms are available on your tier",
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Confirm that you are the subject or have their explicit consent.",
         )
-    selected_platforms = filtered_platforms
 
-    allowed, clamped_results = await limits_service.check_results_limit(
-        current_user, 1000 
-    )
-
-    await limits_service.increment_usage(
-        str(current_user.id),
-        "searches_count",
-        1,
-    )
     content_type = media_file.content_type or ""
     if not content_type.startswith("image/"):
         raise HTTPException(
@@ -102,6 +80,10 @@ async def initiate_search(
             detail="No detectable face was found in the uploaded image.",
         )
 
+    limits_service = LimitsService(db)
+    await limits_service.enforce_search_limit(current_user)
+    _, time_range_days = await limits_service.check_time_range(current_user, time_range_days)
+
     task_id = str(uuid.uuid4())
 
     await redis.hset(
@@ -123,7 +105,7 @@ async def initiate_search(
                 "embedding_data": {"face_embedding": face.embedding.tolist()},
                 "biometric_type": "face",
                 "time_range_days": time_range_days,
-                "platforms": selected_platforms,
+                "platforms": [],
                 "min_confidence": min_confidence,
                 "user_id": str(current_user.id),
             },
@@ -135,14 +117,20 @@ async def initiate_search(
             detail="Search queue is unavailable. Please try again later.",
         ) from exc
 
+    await limits_service.increment_usage(
+        str(current_user.id),
+        "searches_count",
+        1,
+    )
+
     return {
         "task_id": task_id,
         "status": "queued",
-        "message": "Image search queued successfully.",
+        "message": "Opt-in profile photo search queued successfully.",
         "websocket_url": f"/api/v1/ws/search/{task_id}",
         "estimated_time": "2-5 minutes",
         "biometric_type": "face",
-        "platforms_searched": selected_platforms,
+        "platforms_searched": [],
         "time_range_days": time_range_days,
     }
 

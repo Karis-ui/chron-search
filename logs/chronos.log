@@ -749,3 +749,5 @@ Traceback (most recent call last):
     raise RuntimeError("test failure")
 RuntimeError: test failure[0m
 [32m2026-11-29 22:23:59 | INFO     | 5564b48a | Database initialized successfully[0m
+[32m2026-11-30 02:55:50 | INFO     | 6b268609 | Creating async database engine for pg-2e73a02-zetech-d28e.i.aivencloud.com:15120/defaultdb?ssl=require[0m
+[32m2026-11-30 02:55:50 | INFO     | 6b268609 | Database engine created successfully[0m

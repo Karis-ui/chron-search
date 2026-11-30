@@ -2,6 +2,7 @@ import apiClient from "../client";
 
 export interface SearchInitiateRequest {
     media_file: File;
+    subject_consent_confirmed: boolean;
     time_range_days?: number;
     platforms?: string[];
     min_confidence?: number;
@@ -116,6 +117,7 @@ export const SearchApi = {
     initiate: async (data: SearchInitiateRequest): Promise<SearchInitiateResponse> => {
         const formData = new FormData();
         formData.append('media_file', data.media_file);
+        formData.append('subject_consent_confirmed', String(data.subject_consent_confirmed));
 
         if (data.time_range_days !== undefined) {
             formData.append('time_range_days', String(data.time_range_days));

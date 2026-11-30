@@ -12,7 +12,6 @@ from app.core.logger import logger, get_correlation_id, set_correlation_id
 from app.core.database import get_async_db
 from app.core.redis_client import get_redis, get_cache
 from app.services.ml_service import FaceRecognitionService, VoiceRecognitionService
-from app.services.social_crawler import SocialCrawlerService
 from app.services.search_orchestrator import SearchOrchestrator
 from app.core.exceptions import SearchException
 from app.core.config import settings
@@ -105,7 +104,6 @@ async def _execute_search(
 ) -> Dict[str, Any]:
     face_service = FaceRecognitionService()
     voice_service = VoiceRecognitionService()
-    crawler = SocialCrawlerService()
     
     face_embedding = None
     voice_embedding = None
@@ -125,7 +123,6 @@ async def _execute_search(
             cache=cache,
             face_service=face_service,
             voice_service=voice_service,
-            crawler=crawler,
         )
         
         async def progress_callback(progress: int, message: str):
